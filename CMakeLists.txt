@@ -32,11 +32,11 @@ option(OPT_CMSIS_DAPV2         "Enable CMSIS-DAPv2"                     1)
 option(OPT_TARGET_UART         "Enable CDC for target UART I/O"         1)
 set(OPT_PROBE_DEBUG_OUT        "${DEFAULT_OPT_PROBE_DEBUG_OUT}" CACHE STRING "Destination for probe debug output: CDC/RTT/UART, disable with empty string")
 option(OPT_SIGROK              "Enable sigrok"                          0)
-option(OPT_MSC                 "Enable Mass Storage Device"             1)
-option(OPT_MSC_RAM_UF2         "Enable file 'RAM.UF2' on Mass Storage"  1)
+option(OPT_MSC                 "Enable Mass Storage Device"             0)
+option(OPT_MSC_RAM_UF2         "Enable file 'RAM.UF2' on Mass Storage"  0)
 set(OPT_NET                    "NCM" CACHE STRING "Enable lwIP on the Pico via NCM/ECM/RNDIS, disable NET with empty string")
-option(OPT_NET_ECHO_SERVER     "Enable echo server for testing"         1)
-option(OPT_NET_IPERF_SERVER    "Enable iperf server for tuning"         1)
+option(OPT_NET_ECHO_SERVER     "Enable echo server for testing"         0)
+option(OPT_NET_IPERF_SERVER    "Enable iperf server for tuning"         0)
 option(OPT_NET_SYSVIEW_SERVER  "Enable SysView over TCPIP"              1)
 option(OPT_CDC_SYSVIEW         "Enable SysView over CDC"                0)
 option(OPT_SERIAL_CRLF         "Insert carriage returns after debug print statements" 0)
@@ -166,6 +166,8 @@ add_executable(${PROJECT}
         src/usb_descriptors.c
         src/cmsis-dap/dap_server.c
         src/cmsis-dap/dap_util.c
+
+        src/neopixel/neopixel.c
 )
 
 target_sources(${PROJECT} PRIVATE
@@ -433,6 +435,7 @@ endif()
 set(DBG_PIN_COUNT=4)
 
 pico_generate_pio_header(${PROJECT} ${CMAKE_CURRENT_LIST_DIR}/src/probe.pio)
+pico_generate_pio_header(${PROJECT} ${CMAKE_CURRENT_LIST_DIR}/src/neopixel/ws2812.pio)
 
 target_include_directories(${PROJECT} PRIVATE src)
 

@@ -1,0 +1,88 @@
+{
+    "version": "2.0.0",
+    "type":"shell",    
+    "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+    },
+    "windows": {
+        "options": {
+            "env": { 
+                "Path":"${env:MSYS}/bin;${env:GNUARM}/bin;${env:OPENOCD}/bin;${env:NINJA};${env:CMAKE};${env:EDBG};${env:PATH}"
+            }
+        }
+    },
+    "tasks": [
+       {
+            "label": "cmake",
+            "windows": {
+                "command": "make",
+                "args": [
+                    "cmake-create-release",
+                    "PICO_BOARD=xiao_rp2040"
+                ]
+            },
+            "options": {
+                "tasksHere": {
+                    "display": true
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": {
+                "base": "$gcc",
+                "fileLocation": "relative"
+            }
+        },
+
+        {
+            "label": "build",
+            "windows": {
+                "command": "ninja",
+                "args": [
+                    "-C${workspaceFolder}/_build"
+                ]
+            },
+            "options": {
+                "tasksHere": {
+                    "display": true
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": {
+                "base": "$gcc",
+                "fileLocation": "relative"
+            }
+        },
+        
+        {
+            "label": "test",
+            "windows": {
+                "command": "dir",
+                "args": [                    
+                    "${workspaceFolder}_build"
+                ]
+            },
+            "options": {
+                "tasksHere": {
+                    "display": true
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": {
+                "base": "$gcc",
+                "fileLocation": "relative"
+            }
+        },
+    ]
+}

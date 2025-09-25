@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "neopixel.h": "c"
+    }, 
+
+    
+    "terminal.integrated.env.windows": {
+        "PICO_SDK_PATH": "E:/Develop/yapicoprobe/pico-sdk"
+    }
+
+}

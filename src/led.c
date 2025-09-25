@@ -31,6 +31,8 @@
     #include "pico/cyw43_arch.h"
 #endif
 
+#include "neopixel/neopixel.h"
+
 #include "FreeRTOS.h"
 #include "task.h"
 #include "timers.h"
@@ -134,10 +136,36 @@ static void led(uint8_t state)
 
     if ( !initialized) {
         initialized = true;
+
         gpio_init(PICOPROBE_LED);
         gpio_set_dir(PICOPROBE_LED, GPIO_OUT);
+        #ifdef XIAO_RP2040
+            gpio_put(PICOPROBE_LED, 1);
+
+        // be sure the LEDs are not burning !
+        #ifdef PICO_DEFAULT_LED2_PIN
+            gpio_init(PICO_DEFAULT_LED2_PIN);
+            gpio_set_dir(PICO_DEFAULT_LED2_PIN, GPIO_OUT);
+            gpio_put(PICO_DEFAULT_LED2_PIN, 1);
+        #endif
+        #ifdef PICO_DEFAULT_LED3_PIN
+            gpio_init(PICO_DEFAULT_LED3_PIN);
+            gpio_set_dir(PICO_DEFAULT_LED3_PIN, GPIO_OUT);
+            gpio_put(PICO_DEFAULT_LED3_PIN, 1);
+        #endif
+
+        #ifdef PICO_DEFAULT_WS2812_POWER_PIN
+            // enable neopixel            
+            neopixel_init();
+            neopixel_put_grb(0x000040);
+        #endif
+
+        #endif
     }
-    gpio_put(PICOPROBE_LED, state);
+    
+    #ifndef XIAO_RP2040
+        gpio_put(PICOPROBE_LED, state);
+    #endif
 #endif
 }   // led
 
@@ -163,26 +191,34 @@ void led_thread(void *ptr)
         else if (dapv1_connected) {
             // -> LED on, off for 100ms once per second
             led(0);
+            neopixel_put_grb(0x000000);
             vTaskDelay(pdMS_TO_TICKS(100));
             led(1);
+            neopixel_put_grb(0x000040);
             vTaskDelay(pdMS_TO_TICKS(900));
         }
         else if (dapv2_connected) {
             // -> LED on, off for 100ms twice per second
             led(0);
+            neopixel_put_grb(0x000000);
             vTaskDelay(pdMS_TO_TICKS(100));
             led(1);
+            neopixel_put_grb(0x000040);
             vTaskDelay(pdMS_TO_TICKS(100));
             led(0);
+            neopixel_put_grb(0x000000);
             vTaskDelay(pdMS_TO_TICKS(100));
             led(1);
+            neopixel_put_grb(0x000040);;
             vTaskDelay(pdMS_TO_TICKS(700));
         }
         else if ( !target_found) {
             // -> 5Hz blinking
             led(0);
+            neopixel_put_grb(0x000000);
             vTaskDelay(pdMS_TO_TICKS(100));
             led(1);
+            neopixel_put_grb(0x004000);
             vTaskDelay(pdMS_TO_TICKS(100));
         }
         else if (msc_connected) {
@@ -217,11 +253,14 @@ void led_thread(void *ptr)
             }
             for (unsigned u = 0;  u < flash_cnt;  ++u) {
                 led(1);
+                neopixel_put_grb(0x040000);
                 vTaskDelay(pdMS_TO_TICKS(20));
                 led(0);
+                neopixel_put_grb(0x000000);
                 vTaskDelay(pdMS_TO_TICKS(230));
             }
             led(0);
+            neopixel_put_grb(0x000000);
             vTaskDelay(pdMS_TO_TICKS(1000 - flash_cnt * 250));
         }
     }

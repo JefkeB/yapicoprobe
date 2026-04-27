@@ -198,17 +198,25 @@ void probe_reset_pin_set(uint32_t state)
  */
 {
 #if defined(PROBE_PIN_RESET)
+
+
     if (state == 0)
     {
+	picoprobe_info("probe_reset_pin_set 0\n");
         /* Change the direction to out to drive pin to 0 */
+        probe_deinit();
+        
         gpio_put(PROBE_PIN_RESET, 0);
         gpio_set_dir(PROBE_PIN_RESET, true);
     }
     else
     {
+	picoprobe_info("probe_reset_pin_set 1\n");
         /* Change the direction to input to emulate open drain */
         gpio_pull_up(PROBE_PIN_RESET);
         gpio_set_dir(PROBE_PIN_RESET, false);
+
+        probe_init();
     }
 #endif
 }   // probe_reset_pin_set
@@ -288,6 +296,7 @@ void probe_gpio_init()
 		pio_gpio_init(PROBE_PIO, PROBE_PIN_SWDIO);
 		// Make sure SWDIO has a pullup on it. Idle state is high
 		gpio_pull_up(PROBE_PIN_SWDIO);
+		gpio_pull_up(PROBE_PIN_SWCLK);
 
     // Adjusting the GPIO slew and drive strength seems to break connectivity
     // with certain targets, namely the STM32H7xx line of microcontrollers.
@@ -317,7 +326,7 @@ void probe_gpio_init()
 
 void probe_init()
 {
-//    picoprobe_info("probe_init()\n");
+    picoprobe_info("probe_init()\n");
 
 #if defined(PROBE_PIN_RESET)
     // Target reset pin: pull up, input to emulate open drain pin
@@ -326,10 +335,14 @@ void probe_init()
     gpio_init(PROBE_PIN_RESET);
 #endif
 
-    if ( !probe.initted) {
-//        picoprobe_info("     2. probe_init()\n");
+    if ( !probe.initted) {        
+        picoprobe_info("     2. probe_init()\n");
         uint offset = pio_add_program(PROBE_PIO, &probe_program);
         probe.offset = offset;
+
+gpio_init(PROBE_PIN_SWCLK);
+gpio_set_dir(PROBE_PIN_SWCLK, GPIO_OUT);
+gpio_put(PROBE_PIN_SWCLK, 1); 
 
         pio_sm_config sm_config = probe_program_get_default_config(offset);
 
@@ -361,6 +374,8 @@ void probe_init()
 
         // Enable SM
         pio_sm_set_enabled(PROBE_PIO, PROBE_SM, true);
+		pio_gpio_init(PROBE_PIO, PROBE_PIN_SWCLK);
+
         probe.initted = true;
     }
 }   // probe_init
@@ -369,9 +384,20 @@ void probe_init()
 
 void probe_deinit(void)
 {
+    picoprobe_info("probe_deinit()\n");
     if (probe.initted) {
+    picoprobe_info("2 probe_deinit()\n");
         pio_sm_set_enabled(PROBE_PIO, PROBE_SM, 0);
         pio_remove_program(PROBE_PIO, &probe_program, probe.offset);
+
+        gpio_set_function(PROBE_PIN_SWCLK, GPIO_FUNC_SIO);
+/*        
+        gpio_set_dir(PROBE_PIN_SWCLK, GPIO_OUT);
+        gpio_put(PROBE_PIN_SWCLK, 1);
+*/              
+		gpio_pull_up(PROBE_PIN_SWCLK);
+  
+
         probe.initted = false;
     }
 }   // prebe_deinit
